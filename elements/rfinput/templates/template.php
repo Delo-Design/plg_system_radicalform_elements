@@ -1,82 +1,56 @@
 <?php
 
-$el = $this->el('div');
-if(!isset($id))
-{
-    $id=$node->attrs['data-id'] ;
-}
-if(empty($props['field_name']))
-{
-    $name="name".str_replace(["#","-","page"],"",$id);
-}
-else
-{
-    $name=$props['field_name'];
-}
-$input_attrs = [
-    'id' => !empty($props['field_id']) ? $props['field_id'] : '',
+use RadicalFormElements\FieldHelper as Field;
 
-    'type' => $props['input_type'],
-    'class' => $this->expr([
+$el = $this->el('div');
+
+$name = Field::fieldName($props['field_name'] ?? null, $node, $props);
+$type = !empty($props['input_type']) ? $props['input_type'] : 'text';
+
+$hasLabel = !empty($props['label']);
+$icon     = $props['icon'] ?? '';
+$placeholder = Field::text($props['input_placeholder'] ?? '', $node, 'input_placeholder');
+
+$inputAttrs = [
+    'id'          => Field::text($props['field_id'] ?? '', $node, 'field_id'),
+    'type'        => $type,
+    'class'       => Field::classes(
         'uk-input',
         'rf-input',
-        '[uk-form-{input_size}]' => ['input_size' => $props['input_size']],
-        !empty($props['input_css']) ? $props['input_css'] : ''
-    ]),
-    'name' => $name,
-    'placeholder' => $props['input_placeholder']
+        !empty($props['input_size']) ? 'uk-form-' . $props['input_size'] : '',
+        Field::text($props['input_css'] ?? '', $node, 'input_css')
+    ),
+    'name'        => $name,
+    'placeholder' => $placeholder,
+    'required'    => !empty($props['input_required']),
+    'pattern'     => Field::text($props['input_pattern'] ?? '', $node, 'input_pattern'),
 ];
 
-if($props['input_required'])
-{
-    $input_attrs['required'] = true;
+// A control without a visible label still needs an accessible name
+if (!$hasLabel && $placeholder !== '') {
+    $inputAttrs['aria-label'] = $placeholder;
 }
 
-if(!empty($props['input_pattern']))
-{
-    $input_attrs['pattern'] = $props['input_pattern'];
-}
+// Custom attributes entered by the user override the generated ones
+$inputAttrs = array_merge($inputAttrs, Field::parseAttributes($props['attrs'] ?? null));
+$inputAttrs['id'] = Field::controlId($inputAttrs['id'], $attrs['id'] ?? null);
 
-if(!empty($props['attrs']))
-{
-    $dim=explode("\n", $props['attrs']);
-    foreach ($dim as $dimElement)
-    {
-        $dimExplodedElement = explode("=", $dimElement);
-        if(count($dimExplodedElement)>1)
-        {
-            if (trim(str_replace(array("'",'"'),'',$dimExplodedElement[1]))=="")
-            {
-                $input_attrs[$dimExplodedElement[0]]= true;
-            }
-            else
-            {
-                $input_attrs[$dimExplodedElement[0]] = str_replace(array("'",'"'),'',$dimExplodedElement[1]);
-            }
-        }
-        else
-        {
-            $input_attrs[$dimExplodedElement[0]] = true;
-        }
-    }
-}
-$input = $this->el('input', $input_attrs);
 ?>
 
-<?php echo $el($props, $attrs) ?>
-<?php if(isset($props['label']) && !empty($props['label'])) : ?>
-    <label class="uk-form-label rf-label" for="input-<?php echo $attrs['data-id'] ?>"><?php echo $props['label'] ?></label>
-    <div class="uk-form-controls">
-        <?php endif;?>
-        <?php if ($props['icon']) : ?>
+<?= $el($props, $attrs) ?>
+    <?php if ($hasLabel) : ?>
+        <label class="uk-form-label rf-label" for="<?= Field::esc($inputAttrs['id']) ?>"><?= Field::label($props, $node) ?></label>
+        <div class="uk-form-controls">
+    <?php endif ?>
+        <?php if ($icon) : ?>
         <div class="uk-inline uk-width-1-1">
-            <span class="uk-form-icon<?php if ($props['icon_align'] == 'right') : ?> uk-form-icon-flip<?php endif; ?>" uk-icon="icon: <?php echo $props['icon'] ?>"></span>
-        <?php endif; ?>
-            <?php echo $input ?>
-        <?php if ($props['icon']) : ?>
+            <span class="uk-form-icon<?= ($props['icon_align'] ?? '') === 'right' ? ' uk-form-icon-flip' : '' ?>" uk-icon="icon: <?= Field::esc($icon) ?>" aria-hidden="true"></span>
+        <?php endif ?>
+            <input<?= Field::attrs($inputAttrs) ?>>
+        <?php if ($icon) : ?>
         </div>
-        <?php endif; ?>
-        <?php if(isset($props['label']) && !empty($props['label'])) : ?>
-    </div>
-    <?php endif;?>
-<?php echo $el->end() ?>
+        <?php endif ?>
+    <?php if ($hasLabel) : ?>
+        </div>
+    <?php endif ?>
+<?= $el->end() ?>

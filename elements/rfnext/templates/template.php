@@ -1,44 +1,43 @@
 <?php
 
-//Wrap
-$wrap = $this->el('div');
-$stepClass = str_replace(":nth-child({step})","",$props['step_class']);
-// Button
-$button = $this->el('button', [
+use RadicalFormElements\FieldHelper as Field;
 
-    'class' => $this->expr([
+// Wrapper
+$wrap = $this->el('div');
+$stepClass = $node->rfLegacyStepSelector ?? $props['step_class'] ?? '';
+
+$buttonAttrs = [
+    'type'    => 'button',
+    'class'   => Field::classes(
         'el-content',
         'rf-next',
-        'uk-width-1-1 {@fullwidth}',
-        'uk-{button_style: link-\w+}' => ['button_style' => $props['button_style']],
-        'uk-button uk-button-{!button_style: |link-\w+} [uk-button-{button_size}]' => ['button_style' => $props['button_style']],
-    ], $props),
-    'onclick' => 'RadicalForm.RadicalFormClass.nextStep(this,"'.$stepClass.' ", "'.(!empty($props['animation_step']) ? 'uk-animation-'.$props['animation_step'] : '').'", "" );return false;',
-    'title' => ['{label}']
-]);
+        Field::buttonClasses($props['button_style'] ?? '', $props['button_size'] ?? '', !empty($props['fullwidth']))
+    ),
+    'onclick' => Field::stepHandler($stepClass, $props['animation_step'] ?? '', false),
+    'title'   => strip_tags((string) ($props['label'] ?? '')),
+];
+
+$icon = $props['icon'] ?? '';
+$left = ($props['icon_align'] ?? '') === 'left';
 
 ?>
 
 <?= $wrap($props, $attrs) ?>
 
-<?= $button($props) ?>
+    <button<?= Field::attrs($buttonAttrs) ?>>
+        <?php if ($icon) : ?>
+            <?php if ($left) : ?>
+                <span uk-icon="<?= Field::esc($icon) ?>" aria-hidden="true"></span>
+            <?php endif ?>
 
-<?php if ($props['icon']) : ?>
+            <span class="uk-text-middle"><?= Field::label($props, $node) ?></span>
 
-    <?php if ($props['icon_align'] == 'left') : ?>
-        <span uk-icon="<?= $props['icon'] ?>"></span>
-    <?php endif ?>
+            <?php if (!$left) : ?>
+                <span uk-icon="<?= Field::esc($icon) ?>" aria-hidden="true"></span>
+            <?php endif ?>
+        <?php else : ?>
+            <?= Field::label($props, $node) ?>
+        <?php endif ?>
+    </button>
 
-    <span class="uk-text-middle"><?= $props['label'] ?></span>
-
-    <?php if ($props['icon_align'] == 'right') : ?>
-        <span uk-icon="<?= $props['icon'] ?>"></span>
-    <?php endif ?>
-
-<?php else : ?>
-    <?= $props['label'] ?>
-<?php endif ?>
-
-</button>
-
-</div>
+<?= $wrap->end() ?>

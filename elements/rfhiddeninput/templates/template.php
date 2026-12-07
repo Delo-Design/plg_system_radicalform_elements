@@ -1,33 +1,24 @@
 <?php
-if(!isset($id))
-{
-    $id=$node->attrs['data-id'] ;
-}
-if(empty($props['inputname']))
-{
-    $name="name".str_replace(["#","-","page"],"",$id);
-}
-else
-{
-    $name=$props['inputname'];
-}
-$id='';
-if(!empty($props['id']))
-{
-    $id="id=\"".$props['id']."\"";
-}
-$class='';
-if(!empty($props['class']))
-{
-    $class="class=\"".$props['class']."\"";
-}
-$attributes='';
-if(!empty($props['attributes']))
-{
-    $attributes=str_replace("\n"," ",$props['attributes']);
-}
+
+use RadicalFormElements\FieldHelper as Field;
+
+$name = Field::fieldName($props['inputname'] ?? null, $node, $props);
+
+$hiddenAttrs = [
+    'type' => 'hidden',
+    'name' => $name,
+];
+$presentation = array_filter(
+    [
+        'id'    => Field::text($props['id'] ?? '', $node, 'id'),
+        'class' => Field::text(Field::classes($props['class'] ?? ''), $node, 'class'),
+    ],
+    static fn ($value): bool => $value !== ''
+);
+// The old markup printed the core attributes first and the default value last.
+$hiddenAttrs += $presentation
+    + Field::parseAttributes($props['attributes'] ?? null, true)
+    + ['value' => Field::text($props['inputvalue'] ?? '', $node, 'inputvalue')];
+
 ?>
-
-<input type="hidden" name="<?php echo $name ?>" <?php echo $id ?> <?php echo $class ?> <?php echo $attributes ?> value="<?php echo $props['inputvalue'] ?>" />
-
-
+<input<?= Field::attrs($hiddenAttrs) ?>>

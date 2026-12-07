@@ -1,43 +1,37 @@
 <?php
 
+use RadicalFormElements\FieldHelper as Field;
+
 $el = $this->el('div', [
     'class' => [
-        'rf-checkboxes'
-    ]
+        'rf-checkboxes',
+    ],
 ]);
-if(!isset($id))
-{
-    $id=$node->attrs['data-id'] ;
-}
-$count = count($children);
-$i = 1;
 
-if(empty($props['field_name']))
-{
-    $props['field_name']="name".str_replace(["#","-","page"],"",$id);
+$name     = Field::fieldName($props['field_name'] ?? null, $node, $props);
+$labelId  = Field::controlId();
+$hasLabel = !empty($props['label']);
+
+// The children read the resolved name from the parent properties
+$props['field_name'] = $name;
+
+if (!empty($props['linebreak'])) {
+    $class = 'uk-grid' . (!empty($props['linebreak_gap']) ? ' uk-grid-' . $props['linebreak_gap'] : '');
+    $grid  = true;
+} else {
+    $class = 'uk-form-controls';
+    $grid  = false;
 }
 
 ?>
 
 <?= $el($props, $attrs) ?>
-<?php if(isset($props['label']) && !empty($props['label'])) : ?>
-    <label class="uk-form-label" for="input-<?php echo $attrs['data-id'] ?>"><?php echo $props['label'] ?></label>
-<?php endif;
-
-if(isset($props['linebreak']) && $props['linebreak'])
-{
-    $class  = "uk-grid";
-    $class .= ($props['linebreak_gap'] != '') ? " uk-grid-" . $props['linebreak_gap'] : "";
-}
-else
-{
-    $class="uk-form-controls";
-}
-?>
-    <div class="<?= $class ?>">
+    <?php if ($hasLabel) : ?>
+        <div class="uk-form-label" id="<?= Field::esc($labelId) ?>"><?= Field::label($props, $node) ?></div>
+    <?php endif ?>
+    <div class="<?= Field::esc($class) ?>"<?= $grid ? ' uk-grid' : '' ?> role="group"<?= $hasLabel ? ' aria-labelledby="' . Field::esc($labelId) . '"' : '' ?>>
         <?php foreach ($children as $child) : ?>
             <?= $builder->render($child, ['element' => $props]) ?>
-            <?php $i++ ?>
         <?php endforeach ?>
     </div>
 <?= $el->end() ?>

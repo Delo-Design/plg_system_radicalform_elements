@@ -1,1 +1,17 @@
-<label class="uk-flex uk-flex-middle"><input class="uk-radio rf-radio" type="radio" name="<?php echo $element['field_name'] ?>" value="<?php echo empty($props['value'])?$i:$props['value'] ?>" <?php echo $element['radio_required']?"required": ""; ?><?php echo $props['radio_checked']?" checked":"" ?>> <div class="uk-margin-small-left"><?php echo $props['label'] ?></div></label>
+<?php
+
+use RadicalFormElements\FieldHelper as Field;
+
+$value = Field::text($props['value'] ?? '', $node, 'value');
+
+$radioAttrs = [
+    'class'    => 'uk-radio rf-radio',
+    'type'     => 'radio',
+    'name'     => $element['field_name'] ?? '',
+    'value'    => $value !== '' ? $value : ($i ?? ''),
+    'required' => !empty($element['radio_required']),
+    'checked'  => !empty($props['radio_checked']),
+];
+
+?>
+<label class="uk-flex uk-flex-middle"><input<?= Field::attrs($radioAttrs) ?>><span class="uk-margin-small-left"><?= Field::label($props, $node) ?></span></label>

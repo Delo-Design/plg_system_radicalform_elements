@@ -1,48 +1,46 @@
 <?php
 
+use RadicalFormElements\FieldHelper as Field;
+
 $el = $this->el('div');
-if(!isset($id))
-{
-    $id=$node->attrs['data-id'] ;
-}
-if(empty($props['field_name']))
-{
-    $props['field_name']="name".str_replace(["#","-","page"],"",$id);
-}
 
-if(isset($props['multiple']) && $props['multiple'])
-{
-    $multiple="multiple";
-    $braces="[]";
-}
-else
-{
-    $multiple="";
-    $braces="";
-}
-$required='';
-if($props['select_required'])
-{
-    $required='required ';
-}
+$name     = Field::fieldName($props['field_name'] ?? null, $node, $props);
+$multiple = !empty($props['multiple']);
+$hasLabel = !empty($props['label']);
 
-$atr='';
-if(!empty($props['attrs']))
-{
-    $atr=str_replace("\n"," ",$props['attrs']);
-}
+// The children read the resolved name from the parent properties
+$props['field_name'] = $name;
+
+$selectAttrs = array_merge(
+    [
+        'name'     => $name . ($multiple ? '[]' : ''),
+        'multiple' => $multiple,
+        'required' => !empty($props['select_required']),
+    ],
+    Field::parseAttributes($props['attrs'] ?? null, true)
+);
+$selectAttrs['class'] = Field::classes(
+    'uk-select',
+    'rf-select',
+    $props['control_size'] ?? '',
+    !empty($props['select_required']) ? 'required' : '',
+    is_string($selectAttrs['class'] ?? null) ? $selectAttrs['class'] : ''
+);
+$selectAttrs['id'] = Field::controlId($selectAttrs['id'] ?? null, $attrs['id'] ?? null);
+
 ?>
+
 <?= $el($props, $attrs) ?>
-<?php if(isset($props['label']) && !empty($props['label'])) : ?>
-    <label class="uk-form-label" for="input-<?php echo $attrs['data-id'] ?>"><?php echo $props['label'] ?></label>
-    <div class="uk-form-controls">
-        <?php endif;?>
-        <select class="uk-select rf-select <?php echo $required.$props['control_size'] ?>" <?php echo $atr ?> name="<?php echo $props['field_name'] ?><?= $braces ?>" <?= $multiple ?>>
+    <?php if ($hasLabel) : ?>
+        <label class="uk-form-label" for="<?= Field::esc($selectAttrs['id']) ?>"><?= Field::label($props, $node) ?></label>
+        <div class="uk-form-controls">
+    <?php endif ?>
+        <select<?= Field::attrs($selectAttrs) ?>>
         <?php foreach ($children as $child) : ?>
             <?= $builder->render($child, ['element' => $props]) ?>
         <?php endforeach ?>
         </select>
-        <?php if(isset($props['label']) && !empty($props['label'])) : ?>
-    </div>
-    <?php endif;?>
+    <?php if ($hasLabel) : ?>
+        </div>
+    <?php endif ?>
 <?= $el->end() ?>

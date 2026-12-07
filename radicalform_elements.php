@@ -1,23 +1,24 @@
-<?php defined('_JEXEC') or die;
+<?php
+
+defined('_JEXEC') or die;
 
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\Event\SubscriberInterface;
 use YOOtheme\Application;
 
-class plgSystemRadicalform_elements extends CMSPlugin
+class plgSystemRadicalform_elements extends CMSPlugin implements SubscriberInterface
 {
-
-
-    public function onAfterInitialise()
+    public static function getSubscribedEvents(): array
     {
-        // Check if YOOtheme Pro is loaded
+        return ['onAfterInitialise' => 'onAfterInitialise'];
+    }
+
+    public function onAfterInitialise(): void
+    {
         if (!class_exists(Application::class, false)) {
             return;
         }
 
-        // Load a single module from the same directory
-        $app = Application::getInstance();
-        $app->load(__DIR__ . '/bootstrap.php');
+        Application::getInstance()->load(__DIR__ . '/bootstrap.php');
     }
-
-
 }

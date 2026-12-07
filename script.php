@@ -2,6 +2,7 @@
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\InstallerAdapter;
+use Joomla\CMS\Log\Log;
 
 class plgSystemRadicalform_elementsInstallerScript
 {
@@ -14,9 +15,9 @@ class plgSystemRadicalform_elementsInstallerScript
      * @since  1.1.0
      */
 
-    protected $minimumPHPVersion = '7.0.0';
-    protected $minimumJoomlaVersion = '3.9.0';
-    protected $minimumYOOthemeVersion = '2.2.0';
+    protected $minimumPHPVersion = '8.2.0';
+    protected $minimumJoomlaVersion = '5.0.0';
+    protected $minimumYOOthemeVersion = '5.0.53';
 
     function postflight($type, $parent)
     {
@@ -29,11 +30,16 @@ class plgSystemRadicalform_elementsInstallerScript
 
     public function preflight($type, $parent)
     {
+        if ($type === 'uninstall')
+        {
+            return true;
+        }
+
         // Check the minimum PHP version
         if (!version_compare(PHP_VERSION, $this->minimumPHPVersion, 'ge'))
         {
             $msg = '<p>You need PHP ' . $this->minimumPHPVersion . ' or later to install this plugin.</p>';
-            JLog::add($msg, JLog::WARNING, 'jerror');
+            Log::add($msg, Log::WARNING, 'jerror');
 
             return false;
         }
@@ -42,17 +48,20 @@ class plgSystemRadicalform_elementsInstallerScript
         if (!version_compare(JVERSION, $this->minimumJoomlaVersion, 'ge'))
         {
             $msg = '<p>You need Joomla! ' . $this->minimumJoomlaVersion . ' or later to install this plugin.</p>';
-            JLog::add($msg, JLog::WARNING, 'jerror');
+            Log::add($msg, Log::WARNING, 'jerror');
 
             return false;
         }
 
         // Check the minimum YOOtheme Pro version
-        $yoothemeManifest = simplexml_load_file(JPATH_SITE . '/templates/yootheme/templateDetails.xml');
-        if (!$yoothemeManifest or !version_compare((string) $yoothemeManifest->version, $this->minimumYOOthemeVersion, 'ge'))
+        $manifestPath = JPATH_SITE . '/templates/yootheme/templateDetails.xml';
+        $yoothemeManifest = is_file($manifestPath)
+            ? simplexml_load_file($manifestPath, SimpleXMLElement::class, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING)
+            : false;
+        if ($yoothemeManifest === false || version_compare(trim((string) $yoothemeManifest->version), $this->minimumYOOthemeVersion, 'lt'))
         {
             $msg = '<p>You need YOOtheme Pro ' . $this->minimumYOOthemeVersion . ' or later to install this plugin.</p>';
-            JLog::add($msg, JLog::WARNING, 'jerror');
+            Log::add($msg, Log::WARNING, 'jerror');
 
             return false;
         }

@@ -1,39 +1,41 @@
 <?php
 
+use RadicalFormElements\FieldHelper as Field;
+
 $el = $this->el('div', [
     'class' => [
-        'rf-textarea'
-    ]
+        'rf-textarea',
+    ],
 ]);
-if(!isset($id))
-{
-    $id=$node->attrs['data-id'] ;
+
+$name = Field::fieldName($props['field_name'] ?? null, $node, $props);
+$id   = Field::controlId();
+
+$hasLabel = !empty($props['label']);
+$placeholder = Field::text($props['inputplaceholder'] ?? '', $node, 'inputplaceholder');
+
+$textareaAttrs = [
+    'id'          => $id,
+    'class'       => Field::classes('uk-textarea', 'rf-textarea-field', Field::text($props['inputcss'] ?? '', $node, 'inputcss')),
+    'name'        => $name,
+    'placeholder' => $placeholder,
+    'rows'        => !empty($props['inputrows']) ? $props['inputrows'] : '',
+    'required'    => !empty($props['inputrequired']),
+];
+
+if (!$hasLabel && $placeholder !== '') {
+    $textareaAttrs['aria-label'] = $placeholder;
 }
-if(empty($props['field_name']))
-{
-    $name="name".str_replace(["#","-","page"],"",$id);
-}
-else
-{
-    $name=$props['field_name'];
-}
+
 ?>
 
 <?= $el($props, $attrs) ?>
-    <?php if(isset($props['label']) && !empty($props['label'])) : ?>
-        <label class="uk-form-label" for="textarea-<?php echo $attrs['data-id'] ?>"><?php echo $props['label'] ?></label>
+    <?php if ($hasLabel) : ?>
+        <label class="uk-form-label" for="<?= Field::esc($id) ?>"><?= Field::label($props, $node) ?></label>
         <div class="uk-form-controls">
-    <?php endif;?>
-            <textarea
-                <?php if(isset($props['label']) && !empty($props['label'])) : ?>
-                    id="textarea-<?php echo $attrs['data-id'] ?>"
-                <?php endif;?>
-                class="uk-textarea <?php echo $props['inputcss'] ?>"
-                name="<?php echo $name ?>"
-                placeholder="<?php echo $props['inputplaceholder'] ?>"
-                <?php if(!empty($props['inputrows'])) : ?>rows="<?php echo $props['inputrows'] ?>"<?php endif; ?>
-            ></textarea>
-    <?php if(isset($props['label']) && !empty($props['label'])) : ?>
+    <?php endif ?>
+            <textarea<?= Field::attrs($textareaAttrs) ?>></textarea>
+    <?php if ($hasLabel) : ?>
         </div>
-    <?php endif;?>
+    <?php endif ?>
 <?= $el->end() ?>
