@@ -101,8 +101,29 @@ document.addEventListener('DOMContentLoaded', () => {
             return null;
         }
 
+        function classNames(node) {
+            const classes = node.props?.class;
+            return typeof classes === 'string' ? classes.split(/\s+/) : [];
+        }
+
+        function hasControlMissingSectionClass(node, missingForm, missingSteps) {
+            return (node.children || []).some(child => {
+                if (child.type === 'section') {
+                    return false;
+                }
+
+                // RF Previous uses the type rfpevious in saved layouts.
+                if (child.type === 'rfnext' || child.type === 'rfpevious') {
+                    return missingForm || missingSteps;
+                }
+
+                return (missingForm && (fieldTypes.has(child.type) || child.type === 'rfsubmit'))
+                    || hasControlMissingSectionClass(child, missingForm, missingSteps);
+            });
+        }
+
         function collectFields(node, path, form, forms) {
-            if (typeof node.props?.class === 'string' && node.props.class.split(/\s+/).includes('rf-form')) {
+            if (classNames(node).includes('rf-form')) {
                 form = node;
             }
             if (fieldTypes.has(node.type)) {
@@ -201,6 +222,19 @@ document.addEventListener('DOMContentLoaded', () => {
             reconcile(builder, state, true);
             return state;
         }
+
+        Vue.events.on('statusesNode', ({result = []}, node) => {
+            if (node.type !== 'section') {
+                return;
+            }
+
+            const classes = classNames(node);
+            const missingForm = !classes.includes('rf-form');
+            const missingSteps = !classes.includes('rf-steps');
+            if ((missingForm || missingSteps) && hasControlMissingSectionClass(node, missingForm, missingSteps)) {
+                return [...result, 'rfe-missing-classes'];
+            }
+        });
 
         // resetNode runs on loading an article/template and on Cancel, before the
         // builder clones the baseline layout it uses for its unsaved-change check.

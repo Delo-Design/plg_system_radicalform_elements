@@ -28,6 +28,7 @@
 	</files>
     <media folder="media" destination="plg_system_radicalform_elements">
         <filename>js/field-names.js</filename>
+        <filename>css/section-status.css</filename>
     </media>
 	<updateservers>
         <server type="extension" priority="1" name="Radical Form Elements (SovMart)">

@@ -20,9 +20,24 @@ final class FieldNames
 
     public static function loadEditorScript(Metadata $metadata): void
     {
+        $mediaDirectory = 'plg_system_radicalform_elements';
+        $script = 'field-names.js';
+        $style = 'section-status.css';
+
         $metadata->set('script:radicalform-field-names', [
-            'src' => 'plg_system_radicalform_elements/field-names.js',
+            'src' => "$mediaDirectory/$script",
+            'version' => self::mediaVersion("$mediaDirectory/js/$script"),
         ]);
+        $metadata->set('style:radicalform-section-status', [
+            'href' => "$mediaDirectory/$style",
+            'version' => self::mediaVersion("$mediaDirectory/css/$style"),
+        ]);
+    }
+
+    private static function mediaVersion(string $path): ?string
+    {
+        // Keep YOOtheme's fallback if the file is temporarily unavailable during deployment.
+        return @hash_file('xxh3', JPATH_PUBLIC . '/media/' . $path) ?: null;
     }
 
     /**
