@@ -3,6 +3,7 @@
 use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\InstallerAdapter;
 use Joomla\CMS\Log\Log;
+use Joomla\Database\DatabaseInterface;
 
 class plgSystemRadicalform_elementsInstallerScript
 {
@@ -86,7 +87,8 @@ class plgSystemRadicalform_elementsInstallerScript
         $plugin->enabled = 1;
 
         // Update record
-        Factory::getDbo()->updateObject('#__extensions', $plugin, array('type', 'element', 'folder'));
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $db->updateObject('#__extensions', $plugin, array('type', 'element', 'folder'));
     }
 
 }
