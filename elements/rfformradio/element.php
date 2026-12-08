@@ -4,6 +4,8 @@
  * RadicalForm Elements for YOOtheme Pro 5 - element configuration.
  */
 
+use RadicalFormElements\FieldFeedback;
+
 \defined('_JEXEC') or die;
 
 return [
@@ -88,6 +90,8 @@ return [
             'type' => 'checkbox',
             'text' => 'Set as required',
         ],
+        'field_help' => FieldFeedback::HELP_FIELD,
+        'field_error' => FieldFeedback::ERROR_FIELD,
         'margin_top' => '${builder.margin_top}',
         'margin_bottom' => '${builder.margin_bottom}',
         'name' => '${builder.name}',
@@ -130,6 +134,8 @@ return [
                                 'linebreak',
                                 'linebreak_gap',
                                 'radio_required',
+                                'field_help',
+                                'field_error',
                             ],
                         ],
                         [

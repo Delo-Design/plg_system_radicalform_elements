@@ -1,5 +1,6 @@
 <?php
 
+use RadicalFormElements\FieldFeedback;
 use RadicalFormElements\FieldHelper as Field;
 
 $el = $this->el('div', [
@@ -12,6 +13,7 @@ $name     = Field::fieldName($props['field_name'] ?? null, $node, $props);
 $labelId  = Field::controlId();
 $hasLabel = !empty($props['label']);
 $i        = 1;
+$feedback = new FieldFeedback($props, $node);
 
 // The children read the resolved name from the parent properties
 $props['field_name'] = $name;
@@ -32,8 +34,9 @@ if (!empty($props['linebreak'])) {
     <?php endif ?>
     <div class="<?= Field::esc($class) ?>"<?= $grid ? ' uk-grid' : '' ?> role="radiogroup"<?= $hasLabel ? ' aria-labelledby="' . Field::esc($labelId) . '"' : '' ?>>
         <?php foreach ($children as $child) : ?>
-            <?= $builder->render($child, ['element' => $props, 'i' => $i]) ?>
+            <?= $builder->render($child, ['element' => $props, 'i' => $i, 'fieldFeedback' => $feedback]) ?>
             <?php $i++ ?>
         <?php endforeach ?>
     </div>
+    <?= $feedback->render() ?>
 <?= $el->end() ?>

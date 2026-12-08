@@ -73,6 +73,10 @@ return [
                 'Large' => 'large',
             ],
         ],
+        'fullwidth' => [
+            'type' => 'checkbox',
+            'text' => 'Full width button',
+        ],
         'animation_step' => [
             'label' => 'Animation',
             'description' => 'Select the transformation origin for the Ken Burns animation.',
@@ -145,6 +149,7 @@ return [
                                 'icon_align',
                                 'button_style',
                                 'button_size',
+                                'fullwidth',
                                 'animation_step',
                             ],
                         ],

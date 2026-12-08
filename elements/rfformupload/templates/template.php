@@ -1,5 +1,6 @@
 <?php
 
+use RadicalFormElements\FieldFeedback;
 use RadicalFormElements\FieldHelper as Field;
 
 // Wrapper
@@ -29,6 +30,7 @@ $inputAttrs = [
 
 $icon = $props['icon'] ?? '';
 $left = ($props['icon_align'] ?? '') === 'left';
+$feedback = new FieldFeedback($props, $node, false);
 
 ?>
 
@@ -50,8 +52,9 @@ $left = ($props['icon_align'] ?? '') === 'left';
                 <?= Field::label($props, $node) ?>
             <?php endif ?>
         </button>
-        <input<?= Field::attrs($inputAttrs) ?>>
+        <input<?= Field::attrs($feedback->controlAttributes($inputAttrs)) ?>>
     </div>
     <div class="rf-filenames-list" data-rf-for="<?= Field::esc($name) ?>"></div>
+    <?= $feedback->render() ?>
 <?= $wrap->end() ?>
 <?php endif ?>

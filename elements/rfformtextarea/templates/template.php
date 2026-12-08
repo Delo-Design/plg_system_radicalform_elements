@@ -1,5 +1,6 @@
 <?php
 
+use RadicalFormElements\FieldFeedback;
 use RadicalFormElements\FieldHelper as Field;
 
 $el = $this->el('div', [
@@ -26,6 +27,7 @@ $textareaAttrs = [
 if (!$hasLabel && $placeholder !== '') {
     $textareaAttrs['aria-label'] = $placeholder;
 }
+$feedback = new FieldFeedback($props, $node);
 
 ?>
 
@@ -34,7 +36,8 @@ if (!$hasLabel && $placeholder !== '') {
         <label class="uk-form-label" for="<?= Field::esc($id) ?>"><?= Field::label($props, $node) ?></label>
         <div class="uk-form-controls">
     <?php endif ?>
-            <textarea<?= Field::attrs($textareaAttrs) ?>></textarea>
+            <textarea<?= Field::attrs($feedback->controlAttributes($textareaAttrs)) ?>></textarea>
+        <?= $feedback->render() ?>
     <?php if ($hasLabel) : ?>
         </div>
     <?php endif ?>

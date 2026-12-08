@@ -2,6 +2,7 @@
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\InstallerAdapter;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
@@ -49,7 +50,7 @@ class plgSystemRadicalform_elementsInstallerScript
                 unset($manifest->updateservers);
 
                 Factory::getApplication()->enqueueMessage(
-                    'Radical Form Elements: the update site migration to SovMart could not be completed. Reinstall this package to retry.',
+                    Text::_('PLG_RFE_FORM_INSTALL_UPDATE_SITE_MIGRATION_FAILED'),
                     'warning'
                 );
             }
@@ -63,10 +64,13 @@ class plgSystemRadicalform_elementsInstallerScript
             return true;
         }
 
+        // Load translations from the directory containing the package manifest.
+        $parent->loadLanguage($parent->getParent()->getPath('source'));
+
         // Check the minimum PHP version
         if (!version_compare(PHP_VERSION, $this->minimumPHPVersion, 'ge'))
         {
-            $msg = '<p>You need PHP ' . $this->minimumPHPVersion . ' or later to install this plugin.</p>';
+            $msg = '<p>' . Text::sprintf('PLG_RFE_FORM_INSTALL_MIN_PHP', $this->minimumPHPVersion) . '</p>';
             Log::add($msg, Log::WARNING, 'jerror');
 
             return false;
@@ -75,7 +79,7 @@ class plgSystemRadicalform_elementsInstallerScript
         // Check the minimum Joomla! version
         if (!version_compare(JVERSION, $this->minimumJoomlaVersion, 'ge'))
         {
-            $msg = '<p>You need Joomla! ' . $this->minimumJoomlaVersion . ' or later to install this plugin.</p>';
+            $msg = '<p>' . Text::sprintf('PLG_RFE_FORM_INSTALL_MIN_JOOMLA', $this->minimumJoomlaVersion) . '</p>';
             Log::add($msg, Log::WARNING, 'jerror');
 
             return false;
@@ -88,7 +92,7 @@ class plgSystemRadicalform_elementsInstallerScript
             : false;
         if ($yoothemeManifest === false || version_compare(trim((string) $yoothemeManifest->version), $this->minimumYOOthemeVersion, 'lt'))
         {
-            $msg = '<p>You need YOOtheme Pro ' . $this->minimumYOOthemeVersion . ' or later to install this plugin.</p>';
+            $msg = '<p>' . Text::sprintf('PLG_RFE_FORM_INSTALL_MIN_YOOTHEME', $this->minimumYOOthemeVersion) . '</p>';
             Log::add($msg, Log::WARNING, 'jerror');
 
             return false;

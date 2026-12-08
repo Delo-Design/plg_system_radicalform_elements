@@ -23,6 +23,7 @@
 		<folder>elements</folder>
         <filename>bootstrap.php</filename>
         <filename>FieldHelper.php</filename>
+        <filename>FieldFeedback.php</filename>
         <filename>FieldNames.php</filename>
 		<filename plugin="radicalform_elements">radicalform_elements.php</filename>
 	</files>

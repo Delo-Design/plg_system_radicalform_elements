@@ -1,5 +1,6 @@
 <?php
 
+use RadicalFormElements\FieldFeedback;
 use RadicalFormElements\FieldHelper as Field;
 
 $el = $this->el('div');
@@ -27,6 +28,7 @@ $selectAttrs['class'] = Field::classes(
     is_string($selectAttrs['class'] ?? null) ? $selectAttrs['class'] : ''
 );
 $selectAttrs['id'] = Field::controlId($selectAttrs['id'] ?? null, $attrs['id'] ?? null);
+$feedback = new FieldFeedback($props, $node);
 
 ?>
 
@@ -35,11 +37,12 @@ $selectAttrs['id'] = Field::controlId($selectAttrs['id'] ?? null, $attrs['id'] ?
         <label class="uk-form-label" for="<?= Field::esc($selectAttrs['id']) ?>"><?= Field::label($props, $node) ?></label>
         <div class="uk-form-controls">
     <?php endif ?>
-        <select<?= Field::attrs($selectAttrs) ?>>
+        <select<?= Field::attrs($feedback->controlAttributes($selectAttrs)) ?>>
         <?php foreach ($children as $child) : ?>
             <?= $builder->render($child, ['element' => $props]) ?>
         <?php endforeach ?>
         </select>
+        <?= $feedback->render() ?>
     <?php if ($hasLabel) : ?>
         </div>
     <?php endif ?>

@@ -4,6 +4,8 @@
  * RadicalForm Elements for YOOtheme Pro 5 - element configuration.
  */
 
+use RadicalFormElements\FieldFeedback;
+
 \defined('_JEXEC') or die;
 
 return [
@@ -33,6 +35,8 @@ return [
             'type' => 'text',
             'source' => true,
         ],
+        'field_help' => FieldFeedback::HELP_FIELD,
+        'field_error' => FieldFeedback::ERROR_FIELD,
         'field_name' => [
             'label' => 'Textarea name',
             'type' => 'text',
@@ -87,6 +91,8 @@ return [
                                 'inputrows',
                                 'inputcss',
                                 'inputrequired',
+                                'field_help',
+                                'field_error',
                             ],
                         ],
                         [

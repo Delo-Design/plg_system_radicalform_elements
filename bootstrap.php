@@ -9,6 +9,7 @@ use YOOtheme\Builder;
 use YOOtheme\Event;
 
 require_once __DIR__ . '/FieldHelper.php';
+require_once __DIR__ . '/FieldFeedback.php';
 require_once __DIR__ . '/FieldNames.php';
 
 return [

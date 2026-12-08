@@ -1,5 +1,6 @@
 <?php
 
+use RadicalFormElements\FieldFeedback;
 use RadicalFormElements\FieldHelper as Field;
 
 $el = $this->el('div');
@@ -34,6 +35,7 @@ if (!$hasLabel && $placeholder !== '') {
 // Custom attributes entered by the user override the generated ones
 $inputAttrs = array_merge($inputAttrs, Field::parseAttributes($props['attrs'] ?? null));
 $inputAttrs['id'] = Field::controlId($inputAttrs['id'], $attrs['id'] ?? null);
+$feedback = new FieldFeedback($props, $node);
 
 ?>
 
@@ -46,10 +48,11 @@ $inputAttrs['id'] = Field::controlId($inputAttrs['id'], $attrs['id'] ?? null);
         <div class="uk-inline uk-width-1-1">
             <span class="uk-form-icon<?= ($props['icon_align'] ?? '') === 'right' ? ' uk-form-icon-flip' : '' ?>" uk-icon="icon: <?= Field::esc($icon) ?>" aria-hidden="true"></span>
         <?php endif ?>
-            <input<?= Field::attrs($inputAttrs) ?>>
+            <input<?= Field::attrs($feedback->controlAttributes($inputAttrs)) ?>>
         <?php if ($icon) : ?>
         </div>
         <?php endif ?>
+        <?= $feedback->render() ?>
     <?php if ($hasLabel) : ?>
         </div>
     <?php endif ?>
