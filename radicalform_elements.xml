@@ -2,12 +2,12 @@
 <extension version="5.0" type="plugin" method="upgrade" group="system">
 	<name>PLG_RFE_FORM</name>
 	<author>Tsymbal and Progreccor</author>
-    <creationDate>07.12.2026</creationDate>
+    <creationDate>08.12.2026</creationDate>
 	<copyright>Copyright © 2021 Delo Design. All rights reserved.</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
 	<authorEmail>boss@delo-design.ru</authorEmail>
 	<authorUrl>https://delo-design.ru</authorUrl>
-    <version>2.0.1</version>
+    <version>2.0.2</version>
 	<description>PLG_RFE_FORM_XML_DESCRIPTION</description>
 	<scriptfile>script.php</scriptfile>
 
@@ -30,12 +30,9 @@
         <filename>js/field-names.js</filename>
         <filename>css/section-status.css</filename>
     </media>
-	<updateservers>
+    <updateservers>
         <server type="extension" priority="1" name="Radical Form Elements (SovMart)">
             https://sovmart.ru/updates/a8/7a/a87aa226-7d4e-59b0-ad9c-3d5515fc9a6e/joomla-extension/extension.xml
         </server>
-        <server type="extension" priority="2" name="Radical Form Elements">
-            https://hika.su/update/free/plg_system_radicalform_elements.xml
-        </server>
-	</updateservers>
+    </updateservers>
 </extension>
