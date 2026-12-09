@@ -106,7 +106,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return typeof classes === 'string' ? classes.split(/\s+/) : [];
         }
 
-        function hasControlMissingSectionClass(node, missingForm, missingSteps) {
+        function hasControlMissingClasses(node, sectionHasSteps, hasForm = false) {
+            const insideForm = hasForm || classNames(node).includes('rf-form');
+            if (insideForm && sectionHasSteps) {
+                return false;
+            }
+
             return (node.children || []).some(child => {
                 if (child.type === 'section') {
                     return false;
@@ -114,11 +119,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 // RF Previous uses the type rfpevious in saved layouts.
                 if (child.type === 'rfnext' || child.type === 'rfpevious') {
-                    return missingForm || missingSteps;
+                    return !insideForm || !sectionHasSteps;
                 }
 
-                return (missingForm && (fieldTypes.has(child.type) || child.type === 'rfsubmit'))
-                    || hasControlMissingSectionClass(child, missingForm, missingSteps);
+                return (!insideForm && (fieldTypes.has(child.type) || child.type === 'rfsubmit'))
+                    || hasControlMissingClasses(child, sectionHasSteps, insideForm);
             });
         }
 
@@ -228,10 +233,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const classes = classNames(node);
-            const missingForm = !classes.includes('rf-form');
-            const missingSteps = !classes.includes('rf-steps');
-            if ((missingForm || missingSteps) && hasControlMissingSectionClass(node, missingForm, missingSteps)) {
+            const sectionHasSteps = classNames(node).includes('rf-steps');
+            if (hasControlMissingClasses(node, sectionHasSteps)) {
                 return [...result, 'rfe-missing-classes'];
             }
         });
